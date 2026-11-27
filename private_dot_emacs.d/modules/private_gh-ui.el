@@ -19,14 +19,39 @@
 (pixel-scroll-precision-mode)
 
 ;; Theme
+;; WORKAROUND: material-theme makes `gnus-group-news-N-empty' inherit
+;; `gnus-group-news-N', while Emacs already defines that inheritance the other
+;; way around.  The resulting cycle aborts `enable-theme', killing the theme.
+;; Strip :inherit from any face spec that would loop (Gnus faces only).
+(defun gh/--plist-drop (plist key)
+  "Return PLIST without KEY's entry."
+  (let (out)
+    (while plist
+      (unless (eq (car plist) key)
+        (push (car plist) out)
+        (push (cadr plist) out))
+      (setq plist (cddr plist)))
+    (nreverse out)))
+
+(defun gh/theme-skip-inherit-cycles (orig face frame attrs)
+  "Apply ATTRS to FACE, dropping :inherit if it would form a cycle."
+  (condition-case err
+      (funcall orig face frame attrs)
+    (error
+     (if (string-match-p "inheritance cycle" (error-message-string err))
+         (funcall orig face frame (gh/--plist-drop attrs :inherit))
+       (signal (car err) (cdr err))))))
+
+(advice-add 'face-spec-set-2 :around #'gh/theme-skip-inherit-cycles)
+
 (use-package material-theme
   :config
   (if (daemonp)
       (add-hook 'after-make-frame-functions
                 (lambda (frame)
-                  (select-frame frame)
-                  (load-theme 'material t)
-                  (set-frame-size (selected-frame) 150 48)))
+                  (with-selected-frame frame
+                    (load-theme 'material t)
+                    (set-frame-size frame 150 48))))
     (load-theme 'material t)))
 
 (defun gh/server-auto-dark (frame)
