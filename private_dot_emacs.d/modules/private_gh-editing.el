@@ -16,8 +16,8 @@
   :bind (("C-c r" . crux-rename-file-and-buffer)))
 
 ;; Whitespace cleanup on save
-(use-package whitespace
-  :hook (before-save-hook . delete-trailing-whitespace))
+(add-hook 'before-save-hook
+          'delete-trailing-whitespace)
 
 ;; Indent guides
 (use-package indent-bars

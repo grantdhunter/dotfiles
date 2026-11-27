@@ -78,3 +78,9 @@ export PATH="$PATH:/home/grant/.lmstudio/bin"
 # opencode
 export PATH=/home/grant/.opencode/bin:$PATH
 
+go-to-work() {
+    cd /home/grant/iClerk/development/pipeline/
+    e .
+}
+
+. "$HOME/.local/share/../bin/env"

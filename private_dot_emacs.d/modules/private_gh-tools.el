@@ -34,16 +34,30 @@
 ;;; Project
 (use-package projectile)
 
-;;; Terminal - Eat
-(use-package eat
-  :straight (:type git
-                   :host codeberg
-                   :repo "akib/emacs-eat"
-                   :files ("*.el" ("term" "term/*.el") "*.texi"
-                           "*.ti" ("terminfo/e" "terminfo/e/*")
-                           ("terminfo/65" "terminfo/65/*")
-                           ("integration" "integration/*")
-                           (:exclude ".dir-locals.el" "*-tests.el"))))
+;;; Terminal
+(use-package ghostel
+  :bind (("C-x m" . ghostel)
+         :map ghostel-semi-char-mode-map
+         ("C-s"  . consult-line)
+         ("M-<backspace>" . ghostel-backward-kill-word)
+         ;; ;; I'm used to go up/down the shell history with M-n/p from eshell
+         ;; ;; Simulate this behavior in ghostel by sending C-p and C-n
+         ("M-p" . (lambda () (interactive) (ghostel-send-key "p" "ctrl")))
+         ("M-n" . (lambda () (interactive) (ghostel-send-key "n" "ctrl")))
+         :map project-prefix-map
+         ("m" . ghostel-project)
+         ("M" . ghostel-project-list-buffers))
+  :config
+  (defun ghostel-send-C-k-and-kill ()
+    "Send `C-k' to ghostel.
+Like normal Emacs `C-k'.  Kill to end of line and put content in kill-ring."
+    (interactive)
+    (kill-ring-save (point) (line-end-position))
+    (ghostel-send-key "k" "ctrl"))
+
+  (add-to-list 'project-switch-commands '(ghostel-project "Ghostel") t)
+  (add-to-list 'project-switch-commands '(ghostel-project-list-buffers "Ghostel buffers") t)
+  (add-to-list 'ghostel-eval-cmds '("magit-status-setup-buffer" magit-status-setup-buffer)))
 
 ;;; Kubernetes
 (use-package kubernetes
@@ -51,6 +65,8 @@
   :config
   (setq kubernetes-poll-frequency 3600
         kubernetes-redraw-frequency 3600))
+
+
 
 ;;; AI assistants
 (use-package shell-maker)
@@ -62,30 +78,23 @@
 
 
 (use-package agent-shell
-    :custom
-    (agent-shell-file-completion-enabled t)
-    (agent-shell-preferred-agent-config (agent-shell-mistral-make-config))
+  :config
+  (add-to-list 'exec-path "~/.opencode/bin")
+  :custom
+  (agent-shell-file-completion-enabled t)
+  (agent-shell-preferred-agent-config (agent-shell-pi-make-agent-config))
+  
+  
+  (agent-shell-display-action '((display-buffer-in-side-window)
+                                (side . right)
+                                (slot . 0)
+                                (window-width . 0.4)
+                                (dedicated . t)
+                                (window-parameters . ((no-delete-other-windows . t))))))
 
-    (agent-shell-anthropic-authentication
-     (agent-shell-anthropic-make-authentication :login t))
-
-    (agent-shell-mistral-authentication
-     (agent-shell-mistral-make-authentication
-      :api-key (lambda ()
-                 (string-trim
-                    (shell-command-to-string "source ~/.vibe/.env; echo $MISTRAL_API_KEY")))))
-
-    (setq agent-shell-goose-authentication
-          (agent-shell-make-goose-authentication :openai-api-key "your-openai-api-key-here"))
-    
-     (agent-shell-display-action '((display-buffer-in-side-window)
-                                 (side . right)
-                                 (slot . 0)
-                                 (window-width . 0.4)
-                                 (dedicated . t)
-                                 (window-parameters . ((no-delete-other-windows . t))))))
+(use-package pilish)
 
 
 
-    (provide 'gh-tools)
+(provide 'gh-tools)
 ;;; gh-tools.el ends here

@@ -14,9 +14,6 @@
 
 ;; Line numbers and display
 (show-paren-mode)
-(setq linum-format
-      (lambda (line)
-        (propertize (number-to-string (1- line)) 'face 'linum)))
 (global-display-line-numbers-mode)
 (column-number-mode)
 (pixel-scroll-precision-mode)

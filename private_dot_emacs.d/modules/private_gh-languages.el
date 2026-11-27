@@ -35,6 +35,18 @@
                             (require 'lsp-pyright)
                             (lsp-deferred))))
 
+;; (with-eval-after-load 'lsp-mode
+;;   (lsp-register-client
+;;    (make-lsp-client
+;;     :new-connection (lsp-stdio-connection '("ty" "server"))
+;;     :activation-fn (lsp-activate-on "python")
+;;     :add-on? t
+;;     :server-id 'ty)))
+
+;;; markdown
+(use-package markdown-ts-mode
+  :ensure nil
+  :defer t)
 
 ;;; YAML
 (use-package yaml-ts-mode
@@ -44,16 +56,14 @@
 
 ;;; JavaScript/TypeScript
 (use-package jest-test-mode
-  :ensure t
   :commands jest-test-mode
   :hook (typescript-mode js-mode typescript-tsx-mode))
 
-;;; Markdown
-(use-package markdown-mode
-  :mode ("README\\.md\\.'" . gfm-mode)
-  :init (setq markdown-command "pandoc"))
+(use-package nvm
+  :straight (:host github :repo "rejeep/nvm.el")
+  :config
 
-
+  (nvm-use "v22.19.0"))
 
 ;;; Docker
 (use-package dockerfile-mode)
